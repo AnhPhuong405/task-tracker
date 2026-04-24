@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #F8FAFC; color: #1E293B; }
+.app { display: flex; flex-direction: column; height: 100vh; }
+.header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; background: #fff; border-bottom: 1px solid #E2E8F0; }
+.header h1 { font-size: 20px; font-weight: 700; color: #3B82F6; }
+.main-layout { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 220px; background: #fff; border-right: 1px solid #E2E8F0; padding: 16px; overflow-y: auto; }
+.board { display: flex; gap: 16px; padding: 24px; flex: 1; overflow-x: auto; }
+.column { flex: 1; min-width: 280px; display: flex; flex-direction: column; }
+.column-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.column-header h2 { font-size: 14px; font-weight: 600; text-transform: uppercase; color: #64748B; }
+.count { background: #E2E8F0; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.task-list { flex: 1; background: #F1F5F9; border-radius: 8px; padding: 8px; min-height: 200px; }
+.task-card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: grab; transition: box-shadow 0.2s; }
+.task-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal.hidden { display: none; }
+.modal-content { background: #fff; border-radius: 12px; padding: 24px; width: 480px; max-width: 90vw; }
+.modal-content.small { width: 360px; text-align: center; }
+.modal-content.small p { margin-bottom: 16px; font-size: 15px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #64748B; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 14px; font-family: inherit; }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-actions { display: flex; gap: 8px; margin-top: 20px; }
+.btn-primary { background: #3B82F6; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn-danger { background: #EF4444; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn-secondary { background: #E2E8F0; color: #1E293B; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: #1E293B; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 14px; animation: slideIn 0.3s ease; opacity: 1; transition: opacity 0.3s; }
+@keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.task-deadline { font-size: 12px; margin-top: 8px; }
+.task-meta { font-size: 11px; color: #94A3B8; margin-top: 6px; }
+.task-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.assignee { font-size: 12px; color: #64748B; }
+.task-title { font-weight: 500; font-size: 14px; }
+.task-desc { font-size: 12px; color: #64748B; margin-top: 4px; }
+.filter-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; cursor: pointer; font-size: 13px; }
+.filter-section { margin-bottom: 20px; }
+.filter-section h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #94A3B8; margin-bottom: 10px; }
+.sidebar { overflow-y: auto; }
+.sortable-ghost { opacity: 0.4; background: #DBEAFE; }
+.sortable-chosen { box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Task Tracker</h1>
+      <select id="user-select"><option value="">-- Chọn người dùng --</option></select>
+      <input type="text" id="search-input" placeholder="Tìm kiếm...">
+      <button id="add-task-btn">+ Thêm Task</button>
+    </header>
+    <div class="main-layout">
+      <aside class="sidebar">
+        <div class="filter-section">
+          <h3>Người dùng</h3>
+          <div id="user-filters"></div>
+        </div>
+        <div class="filter-section">
+          <h3>Danh mục</h3>
+          <div id="category-filters"></div>
+        </div>
+      </aside>
+      <main class="board">
+        <div class="column" data-status="todo">
+          <div class="column-header"><h2>To Do</h2><span class="count">0</span></div>
+          <div class="task-list" data-status="todo"></div>
+        </div>
+        <div class="column" data-status="inprogress">
+          <div class="column-header"><h2>In Progress</h2><span class="count">0</span></div>
+          <div class="task-list" data-status="inprogress"></div>
+        </div>
+        <div class="column" data-status="done">
+          <div class="column-header"><h2>Done</h2><span class="count">0</span></div>
+          <div class="task-list" data-status="done"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <!-- Modals -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-title">Thêm Task</h2>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+        <div class="form-group"><label>Tiêu đề *</label><input type="text" id="task-title" required></div>
+        <div class="form-group"><label>Mô tả</label><textarea id="task-desc"></textarea></div>
+        <div class="form-group"><label>Danh mục *</label><select id="task-category" required></select></div>
+        <div class="form-group"><label>Giao cho</label><select id="task-assignee"><option value="">-- Không ai --</option></select></div>
+        <div class="form-group"><label>Deadline</label><input type="date" id="task-deadline"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Lưu</button>
+          <button type="button" class="btn-danger hidden" id="delete-task-btn">Xóa</button>
+          <button type="button" class="btn-secondary" id="cancel-btn">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="confirm-modal" class="modal hidden">
+    <div class="modal-content small">
+      <p>Xác nhận xóa task này?</p>
+      <div class="form-actions" style="justify-content: center;">
+        <button class="btn-danger" id="confirm-delete-btn">Xóa</button>
+        <button class="btn-secondary" id="cancel-delete-btn">Hủy</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <script>
+// === STATE ===
+const USERS = ['An', 'Bình', 'Chi', 'Dũng', 'Eva', 'Hùng', 'Lan', 'Minh', 'Nga', 'Tùng'];
+const DEFAULT_CATEGORIES = [
+  { id: 'work', name: 'Công việc', color: '#3B82F6' },
+  { id: 'personal', name: 'Cá nhân', color: '#22C55E' },
+  { id: 'urgent', name: 'Khẩn cấp', color: '#EF4444' }
+];
+let currentUser = null;
+let tasks = [];
+let categories = [];
+let filters = { users: [], categories: [], search: '' };
+
+// === DATA LAYER ===
+function getData(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+  catch { return fallback; }
+}
+function setData(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function initData() {
+  categories = getData('tasktracker_categories', DEFAULT_CATEGORIES);
+  tasks = getData('tasktracker_tasks', []);
+}
+
+// === USER RENDERING ===
+function renderUserSelect() {
+  const select = document.getElementById('user-select');
+  select.innerHTML = '<option value="">-- Chọn người dùng --</option>';
+  USERS.forEach(u => { select.innerHTML += `<option value="${u}">${u}</option>`; });
+}
+function renderUserFilters() {
+  const container = document.getElementById('user-filters');
+  container.innerHTML = USERS.map(u => `<label class="filter-item"><input type="checkbox" value="${u}"> ${u}</label>`).join('');
+  container.querySelectorAll('input').forEach(input => {
+    input.addEventListener('change', () => {
+      filters.users = [...container.querySelectorAll('input:checked')].map(i => i.value);
+      renderTasks();
+    });
+  });
+}
+document.getElementById('user-select').addEventListener('change', e => {
+  currentUser = e.target.value;
+});
+
+// === CATEGORY RENDERING ===
+function renderCategorySelect() {
+  const select = document.getElementById('task-category');
+  select.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+function renderAssigneeSelect() {
+  const select = document.getElementById('task-assignee');
+  select.innerHTML = '<option value="">-- Không ai --</option>';
+  USERS.forEach(u => { select.innerHTML += `<option value="${u}">${u}</option>`; });
+}
+function renderCategoryFilters() {
+  const container = document.getElementById('category-filters');
+  container.innerHTML = categories.map(c => `<label class="filter-item"><input type="checkbox" value="${c.id}"> <span class="badge" style="background:${c.color}">${c.name}</span></label>`).join('');
+  container.querySelectorAll('input').forEach(input => {
+    input.addEventListener('change', () => {
+      filters.categories = [...container.querySelectorAll('input:checked')].map(i => i.value);
+      renderTasks();
+    });
+  });
+}
+
+// === TASK HELPERS ===
+function getCategory(id) { return categories.find(c => c.id === id) || categories[0]; }
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// === TASK FILTERING ===
+function getFilteredTasks() {
+  return tasks.filter(t => {
+    if (filters.search) {
+      const q = filters.search.toLowerCase();
+      if (!t.title.toLowerCase().includes(q) && !(t.description || '').toLowerCase().includes(q)) return false;
+    }
+    if (filters.users.length > 0 && !filters.users.includes(t.assignedTo) && !filters.users.includes(t.createdBy)) return false;
+    if (filters.categories.length > 0 && !filters.categories.includes(t.category)) return false;
+    return true;
+  });
+}
+
+// === TASK RENDERING ===
+function renderTasks() {
+  const filtered = getFilteredTasks();
+  ['todo', 'inprogress', 'done'].forEach(status => {
+    const list = document.querySelector(`.task-list[data-status="${status}"]`);
+    const col = document.querySelector(`.column[data-status="${status}"]`);
+    const tasksInCol = filtered.filter(t => t.status === status);
+    col.querySelector('.count').textContent = tasksInCol.length;
+    list.innerHTML = tasksInCol.map(t => {
+      const cat = getCategory(t.category);
+      const isOverdue = t.deadline && new Date(t.deadline) < new Date() && t.status !== 'done';
+      return `<div class="task-card" data-id="${t.id}">
+        <div class="task-header">
+          <span class="badge" style="background:${cat.color}">${escapeHtml(cat.name)}</span>
+          ${t.assignedTo ? `<span class="assignee">👤 ${escapeHtml(t.assignedTo)}</span>` : ''}
+        </div>
+        <div class="task-title">${escapeHtml(t.title)}</div>
+        ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ''}
+        ${t.deadline ? `<div class="task-deadline" style="color:${isOverdue ? '#EF4444' : '#64748B'}">📅 ${t.deadline}</div>` : ''}
+        <div class="task-meta">Tạo bởi: ${escapeHtml(t.createdBy)}</div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.task-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const task = tasks.find(t => t.id === card.dataset.id);
+        if (task) openTaskModal(task);
+      });
+    });
+  });
+  initSortable();
+}
+
+// === SORTABLE ===
+function initSortable() {
+  document.querySelectorAll('.task-list').forEach(list => {
+    if (list._sortable) list._sortable.destroy();
+    list._sortable = new Sortable(list, {
+      group: 'tasks',
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      onEnd: function(evt) {
+        const taskId = evt.item.dataset.id;
+        const newStatus = evt.to.dataset.status;
+        const task = tasks.find(t => t.id === taskId);
+        if (task && task.status !== newStatus) {
+          task.status = newStatus;
+          setData('tasktracker_tasks', tasks);
+          showToast(`Đã chuyển sang ${getStatusLabel(newStatus)}`);
+          renderTasks();
+        }
+      }
+    });
+  });
+}
+function getStatusLabel(status) {
+  return { todo: 'To Do', inprogress: 'In Progress', done: 'Done' }[status] || status;
+}
+
+// === MODAL ===
+function openTaskModal(task = null) {
+  document.getElementById('task-id').value = task ? task.id : '';
+  document.getElementById('task-title').value = task ? task.title : '';
+  document.getElementById('task-desc').value = task ? (task.description || '') : '';
+  document.getElementById('task-category').value = task ? task.category : categories[0].id;
+  document.getElementById('task-assignee').value = task ? (task.assignedTo || '') : '';
+  document.getElementById('task-deadline').value = task ? (task.deadline || '') : '';
+  document.getElementById('modal-title').textContent = task ? 'Sửa Task' : 'Thêm Task';
+  document.getElementById('delete-task-btn').classList.toggle('hidden', !task);
+  document.getElementById('task-modal').classList.remove('hidden');
+  document.getElementById('task-title').focus();
+}
+function closeTaskModal() {
+  document.getElementById('task-modal').classList.add('hidden');
+  document.getElementById('task-form').reset();
+}
+function saveTask(e) {
+  e.preventDefault();
+  if (!currentUser) { showToast('Vui lòng chọn người dùng trước'); return; }
+  const id = document.getElementById('task-id').value || generateId();
+  const title = document.getElementById('task-title').value.trim();
+  if (!title) return;
+  const task = {
+    id,
+    title,
+    description: document.getElementById('task-desc').value.trim(),
+    category: document.getElementById('task-category').value,
+    assignedTo: document.getElementById('task-assignee').value || null,
+    deadline: document.getElementById('task-deadline').value || null,
+    createdBy: currentUser,
+    status: 'todo',
+    createdAt: new Date().toISOString()
+  };
+  const idx = tasks.findIndex(t => t.id === id);
+  if (idx >= 0) {
+    task.status = tasks[idx].status;
+    task.createdAt = tasks[idx].createdAt;
+    task.createdBy = tasks[idx].createdBy;
+    tasks[idx] = task;
+    showToast('Đã cập nhật task');
+  } else {
+    tasks.push(task);
+    showToast('Đã thêm task');
+  }
+  setData('tasktracker_tasks', tasks);
+  closeTaskModal();
+  renderTasks();
+}
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  setData('tasktracker_tasks', tasks);
+  closeTaskModal();
+  document.getElementById('confirm-modal').classList.add('hidden');
+  showToast('Đã xóa task');
+  renderTasks();
+}
+
+// === TOAST ===
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// === SEARCH ===
+document.getElementById('search-input').addEventListener('input', e => {
+  filters.search = e.target.value;
+  renderTasks();
+});
+
+// === MODAL EVENTS ===
+document.getElementById('add-task-btn').addEventListener('click', () => openTaskModal());
+document.getElementById('cancel-btn').addEventListener('click', closeTaskModal);
+document.getElementById('task-form').addEventListener('submit', saveTask);
+document.getElementById('task-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeTaskModal(); });
+document.getElementById('delete-task-btn').addEventListener('click', () => {
+  const id = document.getElementById('task-id').value;
+  if (id) { document.getElementById('confirm-modal').classList.remove('hidden'); }
+});
+document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+  const id = document.getElementById('task-id').value;
+  if (id) deleteTask(id);
+});
+document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+  document.getElementById('confirm-modal').classList.add('hidden');
+});
+document.getElementById('confirm-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) document.getElementById('confirm-modal').classList.add('hidden');
+});
+
+// === KEYBOARD SHORTCUTS ===
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeTaskModal();
+    document.getElementById('confirm-modal').classList.add('hidden');
+  }
+  if (e.key === 'n' && e.ctrlKey && !e.target.matches('input, textarea')) {
+    e.preventDefault();
+    openTaskModal();
+  }
+});
+
+// === INIT ===
+function init() {
+  initData();
+  renderUserSelect();
+  renderAssigneeSelect();
+  renderUserFilters();
+  renderCategorySelect();
+  renderCategoryFilters();
+  renderTasks();
+}
+document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

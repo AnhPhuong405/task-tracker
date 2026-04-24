@@ -1,385 +1,470 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task Tracker</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Inter', system-ui, sans-serif; background: #F8FAFC; color: #1E293B; }
-.app { display: flex; flex-direction: column; height: 100vh; }
-.header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; background: #fff; border-bottom: 1px solid #E2E8F0; }
-.header h1 { font-size: 20px; font-weight: 700; color: #3B82F6; }
-.main-layout { display: flex; flex: 1; overflow: hidden; }
-.sidebar { width: 220px; background: #fff; border-right: 1px solid #E2E8F0; padding: 16px; overflow-y: auto; }
-.board { display: flex; gap: 16px; padding: 24px; flex: 1; overflow-x: auto; }
-.column { flex: 1; min-width: 280px; display: flex; flex-direction: column; }
-.column-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-.column-header h2 { font-size: 14px; font-weight: 600; text-transform: uppercase; color: #64748B; }
-.count { background: #E2E8F0; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
-.task-list { flex: 1; background: #F1F5F9; border-radius: 8px; padding: 8px; min-height: 200px; }
-.task-card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: grab; transition: box-shadow 0.2s; }
-.task-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
-.modal.hidden { display: none; }
-.modal-content { background: #fff; border-radius: 12px; padding: 24px; width: 480px; max-width: 90vw; }
-.modal-content.small { width: 360px; text-align: center; }
-.modal-content.small p { margin-bottom: 16px; font-size: 15px; }
-.form-group { margin-bottom: 16px; }
-.form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #64748B; }
-.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 14px; font-family: inherit; }
-.form-group textarea { resize: vertical; min-height: 80px; }
-.form-actions { display: flex; gap: 8px; margin-top: 20px; }
-.btn-primary { background: #3B82F6; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
-.btn-danger { background: #EF4444; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
-.btn-secondary { background: #E2E8F0; color: #1E293B; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
-.toast { position: fixed; bottom: 20px; right: 20px; background: #1E293B; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 14px; animation: slideIn 0.3s ease; opacity: 1; transition: opacity 0.3s; }
-@keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-.task-deadline { font-size: 12px; margin-top: 8px; }
-.task-meta { font-size: 11px; color: #94A3B8; margin-top: 6px; }
-.task-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.assignee { font-size: 12px; color: #64748B; }
-.task-title { font-weight: 500; font-size: 14px; }
-.task-desc { font-size: 12px; color: #64748B; margin-top: 4px; }
-.filter-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; cursor: pointer; font-size: 13px; }
-.filter-section { margin-bottom: 20px; }
-.filter-section h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #94A3B8; margin-bottom: 10px; }
-.sidebar { overflow-y: auto; }
-.sortable-ghost { opacity: 0.4; background: #DBEAFE; }
-.sortable-chosen { box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-.hidden { display: none !important; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAPPY NEON - CYBERPUNK EDITION</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a12;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+        }
+        canvas {
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 30px #ff00ff, inset 0 0 30px rgba(255,0,255,0.1);
+        }
+    </style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <h1>Task Tracker</h1>
-      <select id="user-select"><option value="">-- Chọn người dùng --</option></select>
-      <input type="text" id="search-input" placeholder="Tìm kiếm...">
-      <button id="add-task-btn">+ Thêm Task</button>
-    </header>
-    <div class="main-layout">
-      <aside class="sidebar">
-        <div class="filter-section">
-          <h3>Người dùng</h3>
-          <div id="user-filters"></div>
-        </div>
-        <div class="filter-section">
-          <h3>Danh mục</h3>
-          <div id="category-filters"></div>
-        </div>
-      </aside>
-      <main class="board">
-        <div class="column" data-status="todo">
-          <div class="column-header"><h2>To Do</h2><span class="count">0</span></div>
-          <div class="task-list" data-status="todo"></div>
-        </div>
-        <div class="column" data-status="inprogress">
-          <div class="column-header"><h2>In Progress</h2><span class="count">0</span></div>
-          <div class="task-list" data-status="inprogress"></div>
-        </div>
-        <div class="column" data-status="done">
-          <div class="column-header"><h2>Done</h2><span class="count">0</span></div>
-          <div class="task-list" data-status="done"></div>
-        </div>
-      </main>
-    </div>
-  </div>
-  <!-- Modals -->
-  <div id="task-modal" class="modal hidden">
-    <div class="modal-content">
-      <h2 id="modal-title">Thêm Task</h2>
-      <form id="task-form">
-        <input type="hidden" id="task-id">
-        <div class="form-group"><label>Tiêu đề *</label><input type="text" id="task-title" required></div>
-        <div class="form-group"><label>Mô tả</label><textarea id="task-desc"></textarea></div>
-        <div class="form-group"><label>Danh mục *</label><select id="task-category" required></select></div>
-        <div class="form-group"><label>Giao cho</label><select id="task-assignee"><option value="">-- Không ai --</option></select></div>
-        <div class="form-group"><label>Deadline</label><input type="date" id="task-deadline"></div>
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">Lưu</button>
-          <button type="button" class="btn-danger hidden" id="delete-task-btn">Xóa</button>
-          <button type="button" class="btn-secondary" id="cancel-btn">Hủy</button>
-        </div>
-      </form>
-    </div>
-  </div>
-  <div id="confirm-modal" class="modal hidden">
-    <div class="modal-content small">
-      <p>Xác nhận xóa task này?</p>
-      <div class="form-actions" style="justify-content: center;">
-        <button class="btn-danger" id="confirm-delete-btn">Xóa</button>
-        <button class="btn-secondary" id="cancel-delete-btn">Hủy</button>
-      </div>
-    </div>
-  </div>
-  <div id="toast-container"></div>
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-  <script>
-// === STATE ===
-const USERS = ['An', 'Bình', 'Chi', 'Dũng', 'Eva', 'Hùng', 'Lan', 'Minh', 'Nga', 'Tùng'];
-const DEFAULT_CATEGORIES = [
-  { id: 'work', name: 'Công việc', color: '#3B82F6' },
-  { id: 'personal', name: 'Cá nhân', color: '#22C55E' },
-  { id: 'urgent', name: 'Khẩn cấp', color: '#EF4444' }
-];
-let currentUser = null;
-let tasks = [];
-let categories = [];
-let filters = { users: [], categories: [], search: '' };
+    <canvas id="game"></canvas>
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 600;
 
-// === DATA LAYER ===
-function getData(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) || fallback; }
-  catch { return fallback; }
-}
-function setData(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-function initData() {
-  categories = getData('tasktracker_categories', DEFAULT_CATEGORIES);
-  tasks = getData('tasktracker_tasks', []);
-}
+        const COLORS = {
+            bg: '#0a0a12',
+            primary: '#ff00ff',
+            secondary: '#00ffff',
+            accent: '#ff0080',
+            danger: '#ff3333'
+        };
 
-// === USER RENDERING ===
-function renderUserSelect() {
-  const select = document.getElementById('user-select');
-  select.innerHTML = '<option value="">-- Chọn người dùng --</option>';
-  USERS.forEach(u => { select.innerHTML += `<option value="${u}">${u}</option>`; });
-}
-function renderUserFilters() {
-  const container = document.getElementById('user-filters');
-  container.innerHTML = USERS.map(u => `<label class="filter-item"><input type="checkbox" value="${u}"> ${u}</label>`).join('');
-  container.querySelectorAll('input').forEach(input => {
-    input.addEventListener('change', () => {
-      filters.users = [...container.querySelectorAll('input:checked')].map(i => i.value);
-      renderTasks();
-    });
-  });
-}
-document.getElementById('user-select').addEventListener('change', e => {
-  currentUser = e.target.value;
-});
+        const GRAVITY = 0.5;
+        const JUMP_VEL = -9;
+        const PIPE_SPEED = 4;
+        const PIPE_WIDTH = 60;
+        const PIPE_GAP = 140;
+        const PIPE_SPAWN = 1500;
 
-// === CATEGORY RENDERING ===
-function renderCategorySelect() {
-  const select = document.getElementById('task-category');
-  select.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-}
-function renderAssigneeSelect() {
-  const select = document.getElementById('task-assignee');
-  select.innerHTML = '<option value="">-- Không ai --</option>';
-  USERS.forEach(u => { select.innerHTML += `<option value="${u}">${u}</option>`; });
-}
-function renderCategoryFilters() {
-  const container = document.getElementById('category-filters');
-  container.innerHTML = categories.map(c => `<label class="filter-item"><input type="checkbox" value="${c.id}"> <span class="badge" style="background:${c.color}">${c.name}</span></label>`).join('');
-  container.querySelectorAll('input').forEach(input => {
-    input.addEventListener('change', () => {
-      filters.categories = [...container.querySelectorAll('input:checked')].map(i => i.value);
-      renderTasks();
-    });
-  });
-}
+        let state = 'START';
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('flappyNeonHS')) || 0;
+        let lastPipe = 0;
+        let lastLaser = 0;
+        let pipes = [];
+        let lasers = [];
+        let particles = [];
+        let shake = 0;
 
-// === TASK HELPERS ===
-function getCategory(id) { return categories.find(c => c.id === id) || categories[0]; }
-function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+        const drone = {
+            x: 80, y: 300, w: 30, h: 30,
+            vel: 0,
+            trail: []
+        };
 
-// === TASK FILTERING ===
-function getFilteredTasks() {
-  return tasks.filter(t => {
-    if (filters.search) {
-      const q = filters.search.toLowerCase();
-      if (!t.title.toLowerCase().includes(q) && !(t.description || '').toLowerCase().includes(q)) return false;
-    }
-    if (filters.users.length > 0 && !filters.users.includes(t.assignedTo) && !filters.users.includes(t.createdBy)) return false;
-    if (filters.categories.length > 0 && !filters.categories.includes(t.category)) return false;
-    return true;
-  });
-}
-
-// === TASK RENDERING ===
-function renderTasks() {
-  const filtered = getFilteredTasks();
-  ['todo', 'inprogress', 'done'].forEach(status => {
-    const list = document.querySelector(`.task-list[data-status="${status}"]`);
-    const col = document.querySelector(`.column[data-status="${status}"]`);
-    const tasksInCol = filtered.filter(t => t.status === status);
-    col.querySelector('.count').textContent = tasksInCol.length;
-    list.innerHTML = tasksInCol.map(t => {
-      const cat = getCategory(t.category);
-      const isOverdue = t.deadline && new Date(t.deadline) < new Date() && t.status !== 'done';
-      return `<div class="task-card" data-id="${t.id}">
-        <div class="task-header">
-          <span class="badge" style="background:${cat.color}">${escapeHtml(cat.name)}</span>
-          ${t.assignedTo ? `<span class="assignee">👤 ${escapeHtml(t.assignedTo)}</span>` : ''}
-        </div>
-        <div class="task-title">${escapeHtml(t.title)}</div>
-        ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ''}
-        ${t.deadline ? `<div class="task-deadline" style="color:${isOverdue ? '#EF4444' : '#64748B'}">📅 ${t.deadline}</div>` : ''}
-        <div class="task-meta">Tạo bởi: ${escapeHtml(t.createdBy)}</div>
-      </div>`;
-    }).join('');
-    list.querySelectorAll('.task-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const task = tasks.find(t => t.id === card.dataset.id);
-        if (task) openTaskModal(task);
-      });
-    });
-  });
-  initSortable();
-}
-
-// === SORTABLE ===
-function initSortable() {
-  document.querySelectorAll('.task-list').forEach(list => {
-    if (list._sortable) list._sortable.destroy();
-    list._sortable = new Sortable(list, {
-      group: 'tasks',
-      animation: 150,
-      ghostClass: 'sortable-ghost',
-      chosenClass: 'sortable-chosen',
-      onEnd: function(evt) {
-        const taskId = evt.item.dataset.id;
-        const newStatus = evt.to.dataset.status;
-        const task = tasks.find(t => t.id === taskId);
-        if (task && task.status !== newStatus) {
-          task.status = newStatus;
-          setData('tasktracker_tasks', tasks);
-          showToast(`Đã chuyển sang ${getStatusLabel(newStatus)}`);
-          renderTasks();
+        function spawnPipe() {
+            const minY = 100;
+            const maxY = canvas.height - 100 - PIPE_GAP;
+            pipes.push({
+                x: canvas.width,
+                gapY: minY + Math.random() * (maxY - minY),
+                passed: false
+            });
         }
-      }
-    });
-  });
-}
-function getStatusLabel(status) {
-  return { todo: 'To Do', inprogress: 'In Progress', done: 'Done' }[status] || status;
-}
 
-// === MODAL ===
-function openTaskModal(task = null) {
-  document.getElementById('task-id').value = task ? task.id : '';
-  document.getElementById('task-title').value = task ? task.title : '';
-  document.getElementById('task-desc').value = task ? (task.description || '') : '';
-  document.getElementById('task-category').value = task ? task.category : categories[0].id;
-  document.getElementById('task-assignee').value = task ? (task.assignedTo || '') : '';
-  document.getElementById('task-deadline').value = task ? (task.deadline || '') : '';
-  document.getElementById('modal-title').textContent = task ? 'Sửa Task' : 'Thêm Task';
-  document.getElementById('delete-task-btn').classList.toggle('hidden', !task);
-  document.getElementById('task-modal').classList.remove('hidden');
-  document.getElementById('task-title').focus();
-}
-function closeTaskModal() {
-  document.getElementById('task-modal').classList.add('hidden');
-  document.getElementById('task-form').reset();
-}
-function saveTask(e) {
-  e.preventDefault();
-  if (!currentUser) { showToast('Vui lòng chọn người dùng trước'); return; }
-  const id = document.getElementById('task-id').value || generateId();
-  const title = document.getElementById('task-title').value.trim();
-  if (!title) return;
-  const task = {
-    id,
-    title,
-    description: document.getElementById('task-desc').value.trim(),
-    category: document.getElementById('task-category').value,
-    assignedTo: document.getElementById('task-assignee').value || null,
-    deadline: document.getElementById('task-deadline').value || null,
-    createdBy: currentUser,
-    status: 'todo',
-    createdAt: new Date().toISOString()
-  };
-  const idx = tasks.findIndex(t => t.id === id);
-  if (idx >= 0) {
-    task.status = tasks[idx].status;
-    task.createdAt = tasks[idx].createdAt;
-    task.createdBy = tasks[idx].createdBy;
-    tasks[idx] = task;
-    showToast('Đã cập nhật task');
-  } else {
-    tasks.push(task);
-    showToast('Đã thêm task');
-  }
-  setData('tasktracker_tasks', tasks);
-  closeTaskModal();
-  renderTasks();
-}
-function deleteTask(id) {
-  tasks = tasks.filter(t => t.id !== id);
-  setData('tasktracker_tasks', tasks);
-  closeTaskModal();
-  document.getElementById('confirm-modal').classList.add('hidden');
-  showToast('Đã xóa task');
-  renderTasks();
-}
+        function spawnLaser() {
+            lasers.push({
+                x: canvas.width,
+                y: 100 + Math.random() * (canvas.height - 300),
+                w: 40, h: 8, speed: 3
+            });
+        }
 
-// === TOAST ===
-function showToast(msg) {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = msg;
-  container.appendChild(toast);
-  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
-}
+        function spawnExplosion(x, y) {
+            for (let i = 0; i < 20; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    life: 30,
+                    color: Math.random() > 0.5 ? COLORS.secondary : COLORS.primary
+                });
+            }
+        }
 
-// === SEARCH ===
-document.getElementById('search-input').addEventListener('input', e => {
-  filters.search = e.target.value;
-  renderTasks();
-});
+        function reset() {
+            drone.y = 300;
+            drone.vel = 0;
+            drone.trail = [];
+            pipes = [];
+            lasers = [];
+            particles = [];
+            score = 0;
+            lastPipe = Date.now();
+            lastLaser = Date.now();
+        }
 
-// === MODAL EVENTS ===
-document.getElementById('add-task-btn').addEventListener('click', () => openTaskModal());
-document.getElementById('cancel-btn').addEventListener('click', closeTaskModal);
-document.getElementById('task-form').addEventListener('submit', saveTask);
-document.getElementById('task-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeTaskModal(); });
-document.getElementById('delete-task-btn').addEventListener('click', () => {
-  const id = document.getElementById('task-id').value;
-  if (id) { document.getElementById('confirm-modal').classList.remove('hidden'); }
-});
-document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-  const id = document.getElementById('task-id').value;
-  if (id) deleteTask(id);
-});
-document.getElementById('cancel-delete-btn').addEventListener('click', () => {
-  document.getElementById('confirm-modal').classList.add('hidden');
-});
-document.getElementById('confirm-modal').addEventListener('click', e => {
-  if (e.target === e.currentTarget) document.getElementById('confirm-modal').classList.add('hidden');
-});
+        function drawBG() {
+            ctx.fillStyle = COLORS.bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-// === KEYBOARD SHORTCUTS ===
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    closeTaskModal();
-    document.getElementById('confirm-modal').classList.add('hidden');
-  }
-  if (e.key === 'n' && e.ctrlKey && !e.target.matches('input, textarea')) {
-    e.preventDefault();
-    openTaskModal();
-  }
-});
+            ctx.strokeStyle = 'rgba(0,255,255,0.15)';
+            ctx.lineWidth = 1;
+            const horizon = canvas.height * 0.4;
+            for (let i = 0; i < 15; i++) {
+                const y = horizon + i * 30;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            const vanishX = canvas.width / 2;
+            for (let i = -10; i <= 10; i++) {
+                ctx.beginPath();
+                ctx.moveTo(vanishX, horizon);
+                ctx.lineTo(vanishX + i * 50, canvas.height);
+                ctx.stroke();
+            }
 
-// === INIT ===
-function init() {
-  initData();
-  renderUserSelect();
-  renderAssigneeSelect();
-  renderUserFilters();
-  renderCategorySelect();
-  renderCategoryFilters();
-  renderTasks();
-}
-document.addEventListener('DOMContentLoaded', init);
-  </script>
+            ctx.fillStyle = '#151520';
+            const buildings = [
+                {x:0,w:40,h:60}, {x:50,w:30,h:90}, {x:90,w:50,h:50},
+                {x:160,w:35,h:120}, {x:210,w:45,h:70},
+                {x:280,w:60,h:100}, {x:350,w:40,h:80}
+            ];
+            buildings.forEach(b => ctx.fillRect(b.x, horizon - b.h, b.w, b.h));
+
+            const v = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 100, canvas.width/2, canvas.height/2, 350);
+            v.addColorStop(0, 'transparent');
+            v.addColorStop(1, 'rgba(255,0,255,0.3)');
+            ctx.fillStyle = v;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawDrone() {
+            drone.trail.forEach((pos, i) => {
+                const alpha = (i + 1) / drone.trail.length * 0.4;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = COLORS.secondary;
+                ctx.shadowColor = COLORS.secondary;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+                ctx.lineTo(pos.x - 12, pos.y + 15);
+                ctx.lineTo(pos.x + 12, pos.y + 15);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            });
+
+            ctx.save();
+            ctx.fillStyle = COLORS.secondary;
+            ctx.shadowColor = COLORS.secondary;
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.moveTo(drone.x, drone.y - drone.h/2);
+            ctx.lineTo(drone.x - drone.w/2, drone.y + drone.h/2);
+            ctx.lineTo(drone.x + drone.w/2, drone.y + drone.h/2);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = COLORS.accent;
+            ctx.shadowColor = COLORS.accent;
+            ctx.beginPath();
+            ctx.arc(drone.x, drone.y + 5, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = COLORS.primary;
+            ctx.shadowColor = COLORS.primary;
+            ctx.shadowBlur = 25;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPipes() {
+            const pulse = Math.sin(Date.now() / 500) * 5 + 20;
+            pipes.forEach(pipe => {
+                ctx.save();
+                ctx.shadowColor = COLORS.primary;
+                ctx.shadowBlur = pulse;
+                ctx.fillStyle = 'rgba(255,0,255,0.8)';
+                ctx.strokeStyle = COLORS.primary;
+                ctx.lineWidth = 3;
+
+                ctx.fillRect(pipe.x, 0, PIPE_WIDTH, pipe.gapY);
+                ctx.strokeRect(pipe.x, 0, PIPE_WIDTH, pipe.gapY);
+
+                const bottomY = pipe.gapY + PIPE_GAP;
+                ctx.fillRect(pipe.x, bottomY, PIPE_WIDTH, canvas.height - bottomY);
+                ctx.strokeRect(pipe.x, bottomY, PIPE_WIDTH, canvas.height - bottomY);
+
+                ctx.strokeStyle = 'rgba(255,0,255,0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pipe.x + 10, 0);
+                ctx.lineTo(pipe.x + 10, pipe.gapY);
+                ctx.moveTo(pipe.x + 10, bottomY);
+                ctx.lineTo(pipe.x + 10, canvas.height);
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        function drawLasers() {
+            lasers.forEach(laser => {
+                ctx.save();
+                ctx.shadowColor = COLORS.danger;
+                ctx.shadowBlur = 20;
+                ctx.fillStyle = COLORS.danger;
+                ctx.fillRect(laser.x, laser.y, laser.w, laser.h);
+
+                ctx.fillStyle = COLORS.primary;
+                ctx.shadowColor = COLORS.primary;
+                ctx.beginPath();
+                ctx.arc(laser.x, laser.y + laser.h/2, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(laser.x + laser.w, laser.y + laser.h/2, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.life / 30;
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 10;
+                ctx.fillRect(p.x, p.y, 4, 4);
+                ctx.restore();
+            });
+        }
+
+        function drawScore() {
+            ctx.save();
+            ctx.fillStyle = COLORS.secondary;
+            ctx.shadowColor = COLORS.secondary;
+            ctx.shadowBlur = 15;
+            ctx.font = 'bold 36px Courier New';
+            ctx.textAlign = 'left';
+            ctx.fillText(score, 20, 50);
+            ctx.font = '18px Courier New';
+            ctx.fillStyle = COLORS.primary;
+            ctx.shadowColor = COLORS.primary;
+            ctx.fillText('HI: ' + highScore, 20, 80);
+            ctx.restore();
+        }
+
+        function drawStartScreen() {
+            drawBG();
+            ctx.save();
+
+            ctx.fillStyle = COLORS.primary;
+            ctx.shadowColor = COLORS.primary;
+            ctx.shadowBlur = 30;
+            ctx.font = 'bold 48px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText('FLAPPY', canvas.width/2, 180);
+            ctx.fillText('NEON', canvas.width/2, 240);
+
+            ctx.fillStyle = COLORS.secondary;
+            ctx.shadowColor = COLORS.secondary;
+            ctx.shadowBlur = 20;
+            ctx.font = '18px Courier New';
+            ctx.fillText('CYBERPUNK EDITION', canvas.width/2, 280);
+
+            const pulse = Math.sin(Date.now() / 300) * 0.3 + 0.7;
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = COLORS.accent;
+            ctx.shadowColor = COLORS.accent;
+            ctx.font = '24px Courier New';
+            ctx.fillText('PRESS SPACE TO START', canvas.width/2, 400);
+
+            ctx.globalAlpha = 1;
+            ctx.font = '16px Courier New';
+            ctx.fillStyle = COLORS.primary;
+            ctx.shadowBlur = 10;
+            ctx.fillText('HIGH SCORE: ' + highScore, canvas.width/2, 480);
+
+            ctx.font = '14px Courier New';
+            ctx.fillStyle = '#666';
+            ctx.fillText('SPACE / CLICK TO FLY', canvas.width/2, 530);
+
+            ctx.restore();
+        }
+
+        function drawGameOver() {
+            ctx.fillStyle = 'rgba(10,10,18,0.85)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.fillStyle = COLORS.danger;
+            ctx.shadowColor = COLORS.danger;
+            ctx.shadowBlur = 25;
+            ctx.font = 'bold 42px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', canvas.width/2, 200);
+
+            ctx.fillStyle = COLORS.secondary;
+            ctx.shadowColor = COLORS.secondary;
+            ctx.shadowBlur = 20;
+            ctx.font = 'bold 60px Courier New';
+            ctx.fillText(score, canvas.width/2, 300);
+
+            ctx.font = '20px Courier New';
+            ctx.fillText('SCORE', canvas.width/2, 340);
+
+            if (score >= highScore && score > 0) {
+                ctx.fillStyle = COLORS.accent;
+                ctx.shadowColor = COLORS.accent;
+                ctx.fillText('NEW HIGH SCORE!', canvas.width/2, 400);
+            } else {
+                ctx.fillStyle = COLORS.primary;
+                ctx.fillText('BEST: ' + highScore, canvas.width/2, 400);
+            }
+
+            const pulse = Math.sin(Date.now() / 300) * 0.3 + 0.7;
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = COLORS.secondary;
+            ctx.shadowColor = COLORS.secondary;
+            ctx.font = '22px Courier New';
+            ctx.fillText('PRESS SPACE TO RESTART', canvas.width/2, 480);
+            ctx.restore();
+        }
+
+        function checkCollision() {
+            if (drone.y - drone.h/2 < 0 || drone.y + drone.h/2 > canvas.height) return true;
+
+            for (let pipe of pipes) {
+                const dl = drone.x - drone.w/2;
+                const dr = drone.x + drone.w/2;
+                const dt = drone.y - drone.h/2;
+                const db = drone.y + drone.h/2;
+
+                if (dr > pipe.x && dl < pipe.x + PIPE_WIDTH) {
+                    if (dt < pipe.gapY) return true;
+                    if (db > pipe.gapY + PIPE_GAP) return true;
+                }
+            }
+
+            for (let laser of lasers) {
+                if (drone.x + drone.w/2 > laser.x &&
+                    drone.x - drone.w/2 < laser.x + laser.w &&
+                    drone.y + drone.h/2 > laser.y &&
+                    drone.y - drone.h/2 < laser.y + laser.h) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        function update() {
+            if (state !== 'PLAYING') return;
+
+            drone.vel += GRAVITY;
+            drone.y += drone.vel;
+
+            drone.trail.push({x: drone.x, y: drone.y});
+            if (drone.trail.length > 6) drone.trail.shift();
+
+            const now = Date.now();
+            if (now - lastPipe > PIPE_SPAWN) {
+                spawnPipe();
+                lastPipe = now;
+            }
+
+            pipes.forEach(pipe => {
+                pipe.x -= PIPE_SPEED;
+                if (!pipe.passed && pipe.x + PIPE_WIDTH < drone.x) {
+                    pipe.passed = true;
+                    score++;
+                }
+            });
+            pipes = pipes.filter(p => p.x + PIPE_WIDTH > 0);
+
+            if (now - lastLaser > 12000) {
+                spawnLaser();
+                lastLaser = now;
+            }
+            lasers.forEach(l => l.x -= l.speed);
+            lasers = lasers.filter(l => l.x + l.w > 0);
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+            });
+            particles = particles.filter(p => p.life > 0);
+
+            if (checkCollision()) {
+                state = 'GAME_OVER';
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('flappyNeonHS', highScore);
+                }
+                spawnExplosion(drone.x, drone.y);
+                shake = 10;
+            }
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (shake > 0) {
+                ctx.save();
+                ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+                shake -= 0.5;
+            }
+
+            if (state === 'START') {
+                drawStartScreen();
+            } else if (state === 'PLAYING') {
+                update();
+                drawBG();
+                drawPipes();
+                drawLasers();
+                drawDrone();
+                drawParticles();
+                drawScore();
+            } else if (state === 'GAME_OVER') {
+                drawBG();
+                drawPipes();
+                drawLasers();
+                drawDrone();
+                drawParticles();
+                drawGameOver();
+            }
+
+            if (shake > 0) ctx.restore();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function handleInput() {
+            if (state === 'START') {
+                state = 'PLAYING';
+                reset();
+            } else if (state === 'PLAYING') {
+                drone.vel = JUMP_VEL;
+                drone.trail = [];
+            } else if (state === 'GAME_OVER') {
+                state = 'START';
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space') { e.preventDefault(); handleInput(); }
+            if (e.code === 'Escape' && state === 'PLAYING') state = 'PAUSED';
+            else if (e.code === 'Escape' && state === 'PAUSED') state = 'PLAYING';
+        });
+
+        canvas.addEventListener('click', handleInput);
+        canvas.addEventListener('touchstart', e => { e.preventDefault(); handleInput(); });
+
+        gameLoop();
+    </script>
 </body>
 </html>
